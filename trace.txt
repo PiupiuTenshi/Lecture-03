@@ -1,0 +1,17 @@
+Logical Clock Simulator | P0, P1, P2
+L = Lamport clock; V = vector clock (P0, P1, P2)
+
+P0 LOCAL write x=A | L=1 V=(1, 0, 0)
+P0 SEND m01 to P1 | L=2 V=(2, 0, 0)
+P1 LOCAL write x=B | L=1 V=(0, 1, 0)
+P1 RECV m01 from P0 (before L=1 V=(0, 1, 0)) | L=3 V=(2, 2, 0)
+P1 LOCAL write x=C | L=4 V=(2, 3, 0)
+P1 SEND m12 to P2 | L=5 V=(2, 4, 0)
+P2 RECV m12 from P1 (before L=0 V=(0, 0, 0)) | L=6 V=(2, 4, 1)
+P2 SEND m20 to P0 | L=7 V=(2, 4, 2)
+P0 RECV m20 from P2 (before L=2 V=(2, 0, 0)) | L=8 V=(3, 4, 2)
+
+Write comparison for x
+P0:A (1, 0, 0) || (CONFLICT) P1:B (0, 1, 0)
+P0:A (1, 0, 0) -> (causal) P1:C (2, 3, 0)
+P1:B (0, 1, 0) -> (causal) P1:C (2, 3, 0)
